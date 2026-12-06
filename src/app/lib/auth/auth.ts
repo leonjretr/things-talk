@@ -1,7 +1,7 @@
 import "server-only"
 import {NextAuthOptions} from "next-auth"
 import GitHub from "next-auth/providers/github"
-import Google from "next-auth/providers/google"
+// import Google from "next-auth/providers/google"
 import Credentials from "next-auth/providers/credentials"
 import {DrizzleAdapter} from "@auth/drizzle-adapter"
 import {db} from "../db/index"
@@ -18,11 +18,12 @@ export const authOptions: NextAuthOptions = {
         GitHub({
             clientId: env.GITHUB_ID!,
             clientSecret: env.GITHUB_SECRET!,
+            issuer: "https://github.com/login/oauth",
         }),
-        Google({
-            clientId: env.GOOGLE_ID!,
-            clientSecret: env.GOOGLE_SECRET!,
-        }),
+        // Google({
+        //     clientId: env.GOOGLE_ID!,
+        //     clientSecret: env.GOOGLE_SECRET!,
+        // }),
         Credentials({
             name: "Credentials",
             credentials: {
@@ -43,7 +44,7 @@ export const authOptions: NextAuthOptions = {
 
                 const ok = await verifyPassword(password, user.passwordHash)
 
-                if (!ok) console.log("password problem: ", ok)
+                if (!ok) return null
 
                 return {id: user.id, email: user.email, name: user.name, surname: user.surname}
             }
