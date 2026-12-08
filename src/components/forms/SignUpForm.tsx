@@ -30,32 +30,38 @@ const SignUpForm = () => {
         })
 
         const onSubmit = async (data: z.infer<typeof formSchema>) => {
-            const reg = await fetch("/api/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    email: data.email,
-                    password: data.password,
-                    name: data.name,
-                    surname: data.surname,
-                }),
-            })
-            if (reg.status == 200) {
+            try {
+                const reg = await fetch("/api/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        email: data.email,
+                        password: data.password,
+                        name: data.name,
+                        surname: data.surname || undefined,
+                    }),
+                })
+                if (reg.status === 409) {
+                    form.setError("email", {message: "This email already has an account, please sign in instead"});
+                    return;
+                }
+                if (!reg.ok) {
+                    form.setError("root", {message: "Sorry, we couldn't create your account. Please try again"});
+                    return;
+                }
                 const result = await signIn("credentials", {
                     email: data.email,
                     password: data.password,
                     redirect: false,
-                    // callbackUrl: "/me",
                 });
-                if (!result?.error) {
-                    window.location.href = "/me"
-                }
-
+                window.location.href = result?.ok && !result.error ? "/me" : "/login";
+            } catch {
+                form.setError("root", {message: "Something went wrong, please try again"});
             }
         }
-        const {formState: {errors}} = form;
+        const {formState: {errors, isSubmitting}} = form;
 
         return (
             <>
@@ -77,27 +83,28 @@ const SignUpForm = () => {
                             <div className={"flex gap-x-3"}>
                                 <Field>
                                     <FieldLabel className={"font-inter font-semibold"}>your email</FieldLabel>
-                                    <Input {...form.register("email")} className={"w-56"} placeholder="johndoe@example.com"
+                                    <Input {...form.register("email")} className={"w-56"} autoComplete={"email"} placeholder="johndoe@example.com"
                                            required/>
                                     {errors.email && <FieldError>{errors.email.message}</FieldError>}
                                 </Field>
                                 <Field>
                                     <FieldLabel className={"font-inter font-semibold"}>your password</FieldLabel>
-                                    <Input {...form.register("password")} className={"w-56"} placeholder={"qwerty123"}
-                                           required/>
+                                    <Input {...form.register("password")} type={"password"} autoComplete={"new-password"}
+                                           className={"w-56"} placeholder={"••••••••"} required/>
                                     {errors.password && <FieldError>{errors.password.message}</FieldError>}
                                 </Field>
                             </div>
                         </FieldGroup>
                     </FieldSet>
                     <div className={"flex flex-col items-center"}>
+                        {errors.root && <FieldError className={"mt-5"}>{errors.root.message}</FieldError>}
                         <p className={"m-5 text-sm font-inter text-center"}> already registered?&nbsp;
                             <Link href={"/login"} className={"underline text-blue-700 font-semibold"}>
                                 sign in</Link>
                         </p>
-                        <button type={"submit"}
-                                className={"bg-brandLightgold hover:bg-amber-300 transition-colors text-brandCoffee font-inter font-semibold rounded-md p-2.5"}>
-                            sign me up!
+                        <button type={"submit"} disabled={isSubmitting}
+                                className={"bg-brandLightgold hover:bg-amber-300 transition-colors text-brandCoffee font-inter font-semibold rounded-md p-2.5 disabled:opacity-60"}>
+                            {isSubmitting ? "signing you up..." : "sign me up!"}
                         </button>
                     </div>
                 </form>

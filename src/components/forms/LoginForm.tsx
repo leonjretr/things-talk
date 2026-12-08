@@ -1,5 +1,5 @@
 "use client"
-import React from 'react';
+import React, {useState} from 'react';
 import {Field, FieldError, FieldGroup, FieldLabel, FieldSet} from "@/components/ui/field";
 import {Input} from "@/components/ui/input";
 import * as z from "zod";
@@ -8,7 +8,12 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import Link from "next/link";
 import {signIn} from "next-auth/react";
 
-const LoginForm = () => {
+interface LoginFormProps {
+    initialError?: string;
+}
+
+const LoginForm = ({initialError}: LoginFormProps) => {
+    const [formError, setFormError] = useState(initialError);
 
     const formSchema = z.object({
         email: z
@@ -28,19 +33,26 @@ const LoginForm = () => {
     })
 
     const onSubmit = async (data: z.infer<typeof formSchema>) => {
-        await signIn("credentials", {
-            email: data.email,
-            password: data.password,
-            redirect: true,
-            callbackUrl: "/me"
-        })
-        // if (!result?.error) {
-        //     router.refresh();
-        //     router.push("/me");
-        // }
+        setFormError(undefined);
+        try {
+            const result = await signIn("credentials", {
+                email: data.email,
+                password: data.password,
+                redirect: false,
+            });
+            if (result?.ok && !result.error) {
+                window.location.href = "/me";
+                return;
+            }
+            setFormError(result?.error === "CredentialsSignin"
+                ? "Wrong email or password"
+                : "Something went wrong, please try again");
+        } catch {
+            setFormError("Something went wrong, please try again");
+        }
     }
 
-    const {formState: {errors}} = form;
+    const {formState: {errors, isSubmitting}} = form;
 
     return (
         <form
@@ -53,7 +65,7 @@ const LoginForm = () => {
                         <FieldLabel className="font-inter font-semibold">
                             your email
                         </FieldLabel>
-                        <Input {...form.register("email")} placeholder="johndoe@example.com" />
+                        <Input {...form.register("email")} autoComplete="email" placeholder="johndoe@example.com" />
                         {errors.email && (
                             <FieldError>{errors.email.message}</FieldError>
                         )}
@@ -66,7 +78,9 @@ const LoginForm = () => {
 
                         <Input
                             {...form.register("password")}
-                            placeholder="qwerty123"
+                            type="password"
+                            autoComplete="current-password"
+                            placeholder="••••••••"
                         />
 
                         {errors.password && (
@@ -76,6 +90,8 @@ const LoginForm = () => {
 
                 </FieldGroup>
             </FieldSet>
+
+            {formError && <FieldError className="mt-5 md:max-w-72">{formError}</FieldError>}
 
             <p className="text-sm font-inter mt-5 text-center md:text-left">
                 not registered?{" "}
@@ -90,9 +106,10 @@ const LoginForm = () => {
             <div className="flex justify-center mt-5">
                 <button
                     type="submit"
-                    className="bg-brandLightgold hover:bg-amber-300 transition-colors text-brandCoffee font-inter font-semibold rounded-md px-6 py-2.5"
+                    disabled={isSubmitting}
+                    className="bg-brandLightgold hover:bg-amber-300 transition-colors text-brandCoffee font-inter font-semibold rounded-md px-6 py-2.5 disabled:opacity-60"
                 >
-                    sign in!
+                    {isSubmitting ? "signing in..." : "sign in!"}
                 </button>
             </div>
         </form>

@@ -14,6 +14,8 @@ export const authOptions: NextAuthOptions = {
 
     session: {strategy: "jwt"},
 
+    pages: {signIn: "/login", error: "/login"},
+
     providers: [
         GitHub({
             clientId: env.GITHUB_ID!,
@@ -36,7 +38,9 @@ export const authOptions: NextAuthOptions = {
                     password: z.string().min(8).regex(/[@#$]/)
                 })
 
-                const {email, password} = schema.parse(raw);
+                const parsed = schema.safeParse(raw);
+                if (!parsed.success) return null
+                const {email, password} = parsed.data;
 
                 const user = await getUserWithPasswordByEmail(email)
 

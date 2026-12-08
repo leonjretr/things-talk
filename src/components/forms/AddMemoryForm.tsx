@@ -21,16 +21,18 @@ const AddMemoryForm = () => {
             .max(32, "Object title must be at most 32 characters"),
         emotions: z
             .string()
-            .min(5, "Emotions field must be at least 5 characters")
+            .trim()
+            .min(2, "Emotions field must be at least 2 characters")
             .max(50, "Emotions field must be at most 50 characters"),
         people: z
             .string()
-            .min(5, "People field must be at least 5 characters")
+            .trim()
+            .min(2, "People field must be at least 2 characters")
             .max(50, "People field must be at most 50 characters"),
         memory: z
             .string()
-            .min(10, "Emotions field must be at least 10 characters")
-            .max(1000, "Emotions field must be at most 1000 characters"),
+            .min(10, "Your story must be at least 10 characters")
+            .max(1000, "Your story must be at most 1000 characters"),
     })
 
     const form = useForm<z.infer<typeof formSchema>>({

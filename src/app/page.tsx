@@ -21,12 +21,20 @@ export default function Home() {
                             <p className="text-white text-xs mob3:text-sm sm:text-base max-w-md mt-4 font-quicksand font-semibold backdrop-blur-sm p-2 rounded-md">
                                 everything has a story. share what matters
                             </p>
-                            <Link href="/me/add">
-                                <button
-                                    className="mt-6 bg-white text-xs mob2:text-sm sm:text-base text-black transition hover:scale-110  hover:bg-brandLightgold hover:text-brandWalnut font-quicksand px-6 py-3 rounded-lg font-bold">
-                                    try now →
-                                </button>
-                            </Link>
+                            <div className="flex gap-3">
+                                <Link href="/me/add">
+                                    <button
+                                        className="mt-6 bg-white text-xs mob2:text-sm sm:text-base text-black transition hover:scale-110  hover:bg-brandLightgold hover:text-brandWalnut font-quicksand px-6 py-3 rounded-lg font-bold">
+                                        try now →
+                                    </button>
+                                </Link>
+                                <Link href="/memories">
+                                    <button
+                                        className="mt-6 bg-white text-xs mob2:text-sm sm:text-base text-black transition hover:scale-110  hover:bg-brandLightgold hover:text-brandWalnut font-quicksand px-6 py-3 rounded-lg font-bold">
+                                        read stories
+                                    </button>
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
