@@ -1,0 +1,1 @@
+ALTER TABLE "favorite" ADD CONSTRAINT "favorite_user_id_memory_id_unique" UNIQUE("user_id","memory_id");

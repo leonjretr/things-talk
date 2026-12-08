@@ -18,7 +18,7 @@ export async function POST(req: Request) {
         if (existing) {
             return NextResponse.json(
                 {error: "User already exists"},
-                {status: 400}
+                {status: 409}
             )
         }
 

@@ -26,7 +26,7 @@ const ObjectMemoryCard = ({title, description, memoryId, isFavorite, isOwner = f
                 <div className={"font-semibold text-lg break-words"}>
                     {title}
                 </div>
-                <div className={"text-sm break-words"}>
+                <div className={"text-sm break-words line-clamp-3"}>
                     {description}
                 </div>
             </Link>
