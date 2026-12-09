@@ -34,6 +34,7 @@ const ObjectMemoryCard = ({title, description, memoryId, isFavorite, isOwner = f
                 <FavoriteButton memoryId={memoryId} isFavoriteProp={isFavorite}/>
                 {isOwner && <DeleteMemoryButton memoryId={memoryId} onDeleted={() => setIsDeleted(true)}/>}
             </div>
+            
         </div>
     );
 };
