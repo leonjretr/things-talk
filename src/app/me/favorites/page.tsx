@@ -37,7 +37,11 @@ const Page = async ({searchParams}: { searchParams: Promise<{ page?: string }> }
                                       memoryId={userFavorite.favorite.memoryId} isFavorite={true}
                                       title={userFavorite.memory.objectName}
                                       description={userFavorite.memory.description}
-                                      isOwner={userFavorite.memory.userId === session?.user?.id}/>
+                                      isOwner={userFavorite.memory.userId === session?.user?.id}
+                                      authorName={userFavorite.author?.name}
+                                      authorSurname={userFavorite.author?.surname}
+                                      createdAt={userFavorite.memory.createdAt}
+                                      emotions={userFavorite.memory.emotions}/>
                 ))}</div>}
             <div className={"flex justify-center"}>
                 <PageCounter currentPage={currentPage} pageName={"favorites"}/>

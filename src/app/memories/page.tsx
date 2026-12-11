@@ -25,7 +25,11 @@ const Page = async ({searchParams}: { searchParams: Promise<{ page?: string }> }
                             <div className={"my-3"} key={memory.id}>
                                 <ObjectMemoryCard key={memory.id} title={memory.objectName} memoryId={memory.id}
                                                   description={memory.description} isFavorite={memory.isFavorite}
-                                                  isOwner={memory.userId === session?.user?.id}/>
+                                                  isOwner={memory.userId === session?.user?.id}
+                                                  authorName={memory.author?.name}
+                                                  authorSurname={memory.author?.surname}
+                                                  createdAt={memory.createdAt}
+                                                  emotions={memory.emotions}/>
                             </div>
                         ))
                     }

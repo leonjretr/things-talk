@@ -1,7 +1,7 @@
 import "server-only"
 import {db} from "@/app/lib/db";
 import {count, desc, eq} from "drizzle-orm";
-import {memories, favorites} from "@/app/lib/db/schema";
+import {memories, favorites, users} from "@/app/lib/db/schema";
 import {auth} from "@/app/lib/auth/server";
 import {redirect} from "next/navigation";
 
@@ -14,6 +14,7 @@ export async function getMemoriesByUserPaginated(userId: string, page: number, l
         limit,
         offset,
         with: {
+            author: {columns: {name: true, surname: true}},
             favorites: {
                 where: eq(favorites.userId, userId)
             }
@@ -39,6 +40,9 @@ export async function getMemoriesPaginated(page: number, limit: number, orderFn 
             orderBy: orderFn(memories.createdAt),
             limit,
             offset,
+            with: {
+                author: {columns: {name: true, surname: true}},
+            }
         });
         return memoriesList.map(memory => ({
             ...memory,
@@ -52,6 +56,7 @@ export async function getMemoriesPaginated(page: number, limit: number, orderFn 
             offset,
 
             with: {
+                author: {columns: {name: true, surname: true}},
                 favorites: {
                     where: eq(favorites.userId, session.user.id)
                 }
@@ -90,8 +95,13 @@ export async function getFavoritesOfUser(page: number, limit: number, orderFn = 
     if (!session || !session.user) {
         return redirect("/login");
     } else if (session && session.user) {
-        const myFavoritesList = await db.select().from(favorites)
+        const myFavoritesList = await db.select({
+            favorite: favorites,
+            memory: memories,
+            author: {name: users.name, surname: users.surname},
+        }).from(favorites)
             .innerJoin(memories, eq(favorites.memoryId, memories.id))
+            .leftJoin(users, eq(memories.userId, users.id))
             .where(eq(favorites.userId, session.user.id))
             .orderBy(orderFn(favorites.createdAt)).limit(limit).offset(offset);
         return myFavoritesList.map(favorite => ({

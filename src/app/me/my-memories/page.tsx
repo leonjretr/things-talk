@@ -31,7 +31,11 @@ const Page = async ({searchParams}: { searchParams: Promise<{ page?: string }> }
                         moment</div> : memories?.map((memory) => (
                         <ObjectMemoryCard key={memory.id} title={memory.objectName} memoryId={memory.id}
                                           description={memory.description} isFavorite={memory.isFavorite}
-                                          isOwner={true}/>
+                                          isOwner={true}
+                                          authorName={memory.author?.name}
+                                          authorSurname={memory.author?.surname}
+                                          createdAt={memory.createdAt}
+                                          emotions={memory.emotions}/>
 
                     ))}
             </div>
