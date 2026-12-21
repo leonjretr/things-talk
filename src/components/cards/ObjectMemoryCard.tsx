@@ -80,6 +80,7 @@ const ObjectMemoryCard = ({
                             </span>
                         )}
                     </div>
+                    
                 )}
             </Link>
             <div className={"shrink-0 flex flex-col items-center gap-3"}>
