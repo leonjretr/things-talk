@@ -87,6 +87,7 @@ const ObjectMemoryCard = ({
                 {isOwner && <DeleteMemoryButton memoryId={memoryId} onDeleted={() => setIsDeleted(true)}/>}
             </div>
         </div>
+        
     );
 };
 
